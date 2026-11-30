@@ -64,11 +64,11 @@ How the package works
    * - :doc:`architecture`
      - Follow data preparation, estimation, inference, and result presentation.
    * - :doc:`new_estimator`
-     - Develop an estimator from its target through computation and inference.
+     - Turn a paper's method into an estimator, from its target to a checked fit and a printed report.
    * - :doc:`debugging`
      - Locate a difference in the data, fitted effects, or uncertainty.
    * - :doc:`benchmarking`
-     - Measure a defined workload and compare performance across revisions.
+     - Profile a fit, measure defined workloads, and compare performance across revisions.
 
 .. toctree::
    :hidden:

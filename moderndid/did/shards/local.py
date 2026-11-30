@@ -56,7 +56,7 @@ def shards_from_did_data(data, n_shards, random_state=None):
     """Split the units of a preprocessed balanced panel into random shards.
 
     Each unit goes whole to one shard. See the
-    :ref:`guide to fits on shards <architecture-shards>` for what a kernel receives from
+    :ref:`guide to fits on shards <dev-shards>` for what a kernel receives from
     the shards.
 
     Parameters

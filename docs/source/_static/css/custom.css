@@ -108,20 +108,6 @@ of wrapping text never need the sideways scrolling the theme's block layout allo
   width: 100%;
 }
 
-.md-typeset .architecture-table {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.md-typeset .architecture-table table {
-  display: table;
-  min-width: 34rem;
-}
-
-.md-typeset .architecture-table code {
-  white-space: nowrap;
-}
-
 /*
 A narrow table squeezes until the theme splits its code names at any character. Whole names make most tables scroll in
 their own box instead. Index tables cannot scroll and give up some cell padding on the smallest phones.

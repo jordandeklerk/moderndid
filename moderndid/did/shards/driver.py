@@ -56,7 +56,7 @@ def fit_att_gt_on_shards(executor, config, cohort_counts, random_state, estimati
     the draws of :func:`~moderndid.core.bootstrap.keyed_rademacher`. An integer
     ``random_state`` below ``2**64`` is their seed. Any other seed, or None,
     makes the fit draw a 64-bit seed that the result records. See the
-    :ref:`guide to fits on shards <architecture-shards>` for how the passes of a fit
+    :ref:`guide to fits on shards <dev-shards>` for how the passes of a fit
     work together.
 
     Parameters

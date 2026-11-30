@@ -19,7 +19,7 @@ class SparkExecutor:
     ``run`` method and counts its passes in ``n_passes``. With
     ``whole_clusters``, each task finalizes the keyed sums of its partition.
     Otherwise the driver finalizes them once it has combined every row. See the
-    :ref:`architecture guide <architecture-shards>` for how the tasks of a pass
+    :ref:`guide to fits on Spark <dev-spark-tasks>` for how the tasks of a pass
     combine their rows.
 
     Parameters
