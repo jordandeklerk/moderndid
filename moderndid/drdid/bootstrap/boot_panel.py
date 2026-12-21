@@ -550,7 +550,9 @@ def wboot_twfe_panel(y, d, post, x, i_weights, biters=1000, random_state=None):
     with use_backend("numpy"):
         for b in range(biters):
             v = rng.exponential(scale=1.0, size=n_units)
-            v = np.repeat(v, 2)
+            # Pre-period rows come before post-period rows. Unit i sits at rows i and
+            # n_units + i and takes the same draw in both periods.
+            v = np.tile(v, 2)
             b_weights = i_weights * v
 
             has_intercept = np.all(x[:, 0] == 1.0) if x.shape[1] > 0 else False

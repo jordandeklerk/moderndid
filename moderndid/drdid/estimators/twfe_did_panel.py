@@ -110,7 +110,10 @@ def twfe_did_panel(
         att, att_inf_func = _fit_twfe_regression(y_stacked, d_stacked, post, x, i_weights_stacked)
 
         if not boot:
-            se = np.std(att_inf_func, ddof=1) / np.sqrt(len(att_inf_func))
+            # Rows i and n_units + i hold the same unit. Their average gives a unit-level
+            # influence function, the same clustering the multiplier bootstrap uses.
+            unit_inf_func = (att_inf_func[:n_units] + att_inf_func[n_units:]) / 2
+            se = np.std(unit_inf_func, ddof=1) * np.sqrt(n_units - 1) / n_units
             uci = att + 1.96 * se
             lci = att - 1.96 * se
             boots = None

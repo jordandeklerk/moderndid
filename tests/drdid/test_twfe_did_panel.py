@@ -35,6 +35,16 @@ def test_twfe_did_panel_with_time_invariant_covariates_is_the_difference_in_mean
     assert result.args["type"] == "twfe"
 
 
+def test_twfe_did_panel_standard_error_treats_units_not_stacked_rows_as_independent(two_period_specs):
+    spec = two_period_specs["panel"]
+    n = spec["d"].size
+
+    result = twfe_did_panel(**spec, influence_func=True)
+
+    unit_inf_func = (result.att_inf_func[:n] + result.att_inf_func[n:]) / 2
+    np.testing.assert_allclose(result.se, np.sqrt(np.sum((unit_inf_func - unit_inf_func.mean()) ** 2)) / n, rtol=1e-12)
+
+
 @pytest.mark.parametrize(
     ("columns", "regressors"),
     [([0, 1, 2], [1, 2]), ([1, 2], [1, 2]), (2, [2])],

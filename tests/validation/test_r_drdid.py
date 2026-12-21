@@ -16,7 +16,7 @@ pl = importorskip("polars")
 np = importorskip("numpy")
 
 from moderndid.core.preprocess import preprocess_drdid
-from moderndid.drdid import drdid_imp_local_rc, drdid_imp_rc, drdid_rc, drdid_trad_rc
+from moderndid.drdid import drdid_imp_local_rc, drdid_imp_rc, drdid_rc, drdid_trad_rc, twfe_did_panel
 from moderndid.drdid.drdid import drdid
 from moderndid.drdid.ipwdid import ipwdid
 from moderndid.drdid.ordid import ordid
@@ -232,6 +232,36 @@ out <- list(
 )
 
 write_json(out, "{result_path}", digits = 16)
+"""
+    try:
+        return _run_r_script(r_script, result_path)
+    except (subprocess.TimeoutExpired, FileNotFoundError, json.JSONDecodeError, RuntimeError):
+        return None
+
+
+def r_twfe_did_panel(data_path, xformla):
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
+        result_path = f.name
+
+    r_script = f"""
+library(DRDID)
+library(jsonlite)
+
+data <- read.csv("{data_path}")
+data <- data[order(data$id), ]
+tlist <- sort(unique(data$year))
+pre <- data[data$year == tlist[1], ]
+post <- data[data$year == tlist[2], ]
+stopifnot(identical(pre$id, post$id))
+
+result <- twfe_did_panel(
+  y1 = post$re,
+  y0 = pre$re,
+  D = post$experimental,
+  covariates = model.matrix({xformla}, data = pre)
+)
+
+write_json(list(ATT = result$ATT, se = result$se), "{result_path}", digits = 16)
 """
     try:
         return _run_r_script(r_script, result_path)
@@ -958,3 +988,26 @@ def test_drdid_imp_local_rc_rejects_a_constant_treated_covariate_where_r_depends
     assert abs(given["ATT"] - swapped["ATT"]) > 0.1
     with pytest.raises(ValueError, match=f"^{re.escape(message)}"):
         drdid_imp_local_rc(**rc_arrays(data, ["x0", "married"]))
+
+
+@pytest.mark.skipif(not R_AVAILABLE, reason="R DRDID package not available")
+def test_twfe_did_panel_with_covariates_matches_r(nsw_data, data_path):
+    xformla = "~ age + educ + black + married + nodegree + hisp"
+
+    r_result = r_twfe_did_panel(data_path, xformla)
+
+    if r_result is None:
+        pytest.fail("R estimation failed")
+
+    data = nsw_data.sort("id")
+    pre = data.filter(pl.col("year") == data["year"].min())
+    post = data.filter(pl.col("year") == data["year"].max())
+    covariates = np.column_stack(
+        [np.ones(pre.height)] + [pre[c].to_numpy() for c in ["age", "educ", "black", "married", "nodegree", "hisp"]]
+    )
+    py_result = twfe_did_panel(
+        y1=post["re"].to_numpy(), y0=pre["re"].to_numpy(), d=post["experimental"].to_numpy(), covariates=covariates
+    )
+
+    np.testing.assert_allclose(py_result.att, r_result["ATT"], rtol=1e-6, err_msg="TWFE panel: ATT mismatch")
+    np.testing.assert_allclose(py_result.se, r_result["se"], rtol=1e-4, err_msg="TWFE panel: SE mismatch")
