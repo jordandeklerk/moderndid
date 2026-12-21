@@ -478,6 +478,24 @@ def test_wboot_twfe_panel_reproduces_the_weighted_twfe_coefficient_at_unit_draws
     assert [str(w.message) for w in record] == []
 
 
+def test_wboot_twfe_panel_gives_both_periods_of_a_unit_the_same_draw():
+    rng = np.random.default_rng(7)
+    n_units = 50
+    n_obs = 2 * n_units
+    d = np.tile(np.repeat([1.0, 0.0], [20, 30]), 2)
+    post = np.repeat([0.0, 1.0], n_units)
+    x = np.column_stack([np.ones(n_obs), np.tile(rng.standard_normal(n_units), 2)])
+    y = 0.5 * x[:, 1] + 0.7 * d - 0.4 * post + 1.5 * d * post + rng.standard_normal(n_obs)
+    unit_draws = np.random.RandomState(3).exponential(scale=1.0, size=n_units)
+    root_weights = np.sqrt(np.tile(unit_draws, 2))
+    design = np.column_stack([x, d, post, d * post])
+    expected = np.linalg.lstsq(design * root_weights[:, None], y * root_weights, rcond=None)[0][4]
+
+    draws = wboot_twfe_panel(y, d, post, x, np.ones(n_obs), biters=1, random_state=3)
+
+    np.testing.assert_allclose(draws, [expected], rtol=1e-10)
+
+
 def test_wboot_twfe_panel_invalid_input():
     y = np.array([1.0, 2.0, 3.0])
     d = np.array([1, 0, 1])
