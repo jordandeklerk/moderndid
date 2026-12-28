@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Sync labels with closing issues
-        uses: williambdean/closing-labels@f4c2fcadcb3df832d1cb6db483d79df85647acec # v0.0.7
+        uses: williambdean/closing-labels@24dc3d85e07f420539594a08042ea1333c6e5cac # v1.0.2
         with:
           exclude: "duplicate,help wanted,question"
         env:
